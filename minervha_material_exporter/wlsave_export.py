@@ -343,9 +343,19 @@ def _prepare_icon(path, max_side=512):
             shutil.rmtree(icon_dir, ignore_errors=True)
 
 
+# Discreet signature: one extra field appended LAST in the save JSON (after the game's own fields),
+# so it is not seen at a glance and nothing shows in game. No WL save carries an author/description
+# field (186 player saves surveyed), hence a dedicated key. The Studio installs the JSON bytes as-is.
+SIGNATURE_KEY = "madeWith"
+SIGNATURE = "made with Minervha addon"
+
+
 def _write_zip(dest_path, name, save_obj, tex_bytes, model_bytes=None, icon_bytes=None):
     os.makedirs(os.path.dirname(dest_path) or ".", exist_ok=True)
     tmp = dest_path + ".tmp"
+    save_obj = dict(save_obj)
+    save_obj.pop(SIGNATURE_KEY, None)
+    save_obj[SIGNATURE_KEY] = SIGNATURE           # dict order -> written as the last field
     json_bytes = json.dumps(save_obj, indent=2, ensure_ascii=False).encode("utf-8")
     with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr(f"{name}/{name}.json", json_bytes)

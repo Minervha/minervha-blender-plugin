@@ -318,6 +318,13 @@ VERTS-FACES via `object_instances`, geometry instances copied to temp meshes fla
 object's mesh as-is; `ui._make_material_baker` decides bakes on a probe norm with packed textures
 treated as resolved. Tests: `verify_depsgraph_instances_live.py`, `test_glass_opacity.py`.
 
+**Discreet signature (2026-11-29).** `wlsave_export._write_zip` appends `"madeWith": "made with Minervha
+addon"` as the LAST field of every save JSON (scene and materials modes; `SIGNATURE_KEY` / `SIGNATURE`).
+Invisible in game; no WL save has an author/description field (186 saves surveyed). Checked in game: the
+save loads normally (objects present, no crash); the game upgrades v18→v19 in memory and leaves the file
+(and the field) untouched; the Studio installs the JSON bytes as-is. Not tested: a re-save from in game
+(likely rebuilds the JSON without the field). Test: `test_scene_build.test_signature_is_the_last_field_in_both_modes`.
+
 Tests (`../tests/`): `verify_collection_instances_live.py` (expanded instances match Blender's
 depsgraph instance matrices, nested + excluded source); `verify_bake_fidelity_live.py` (metal Base
 Color, named-UV normal, Math roughness, Mix Shader alpha mask); `test_mapper.py` (regression snapshot of `mapper.py` + `run_semantic()` asserting the

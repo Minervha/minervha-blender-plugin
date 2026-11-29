@@ -280,6 +280,27 @@ def test_materials_only_path_still_namespaces():
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def test_signature_is_the_last_field_in_both_modes():
+    # Discreet "made with" signature: present in scene AND materials-only saves, written LAST
+    # (after every game field) so it is not seen at a glance; the game fields stay untouched.
+    _, _, _, data = _build()
+    keys = list(data.keys())
+    assert keys[-1] == wlsave_export.SIGNATURE_KEY, keys[-3:]
+    assert data[wlsave_export.SIGNATURE_KEY] == "made with Minervha addon"
+    assert keys[:-1] == list(json.load(open(os.path.join(PKG, "skeleton.json"), encoding="utf-8")).keys())
+    tmp = tempfile.mkdtemp(prefix="sig_test_")
+    try:
+        dest = os.path.join(tmp, "mats.wlsave")
+        norms = [{"name": "Wood", "baseColor": {"r": 1, "g": 1, "b": 1, "a": 1}, "textures": []}]
+        wlsave_export.build_wlsave(norms, "Pack", dest, skeleton_path=os.path.join(PKG, "skeleton.json"))
+        with zipfile.ZipFile(dest) as z:
+            mdata = json.loads(z.read("Pack/Pack.json"))
+        assert list(mdata.keys())[-1] == wlsave_export.SIGNATURE_KEY
+        assert mdata[wlsave_export.SIGNATURE_KEY] == "made with Minervha addon"
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def test_collection_group_parent_resolves_end_to_end():
     # A collection Group (namespaced guid_key) + a mesh re-homed under it: the whole prop tree
     # must resolve, and the group's guid must come from the key, not its label.
