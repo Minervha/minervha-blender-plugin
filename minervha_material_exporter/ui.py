@@ -307,9 +307,7 @@ def _make_material_baker(tex_dir, ceiling, tex_opts):
                         if not path:
                             continue
                         slot = _BAKE_CH_SLOT[ch]
-                        norm["textures"] = [t for t in (norm.get("textures") or [])
-                                            if slot not in (t.get("slots") or [])]
-                        norm["textures"].insert(0, {
+                        wlsave_export._inject_baked_texture(norm, slot, {
                             "name": "%s_%s" % (mat.name, ch), "fileKind": "path",
                             "path": path, "basename": os.path.basename(path),
                             "slots": [slot], "mapping": None, "baked": True, "has_alpha": ch_alpha})

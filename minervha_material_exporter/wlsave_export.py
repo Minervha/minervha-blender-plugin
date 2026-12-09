@@ -169,6 +169,26 @@ def _material_uses_alpha(norm):
     return a is not None and float(a) < 0.9999      # ≠ 1 (small margin ignores float noise)
 
 
+def _inject_baked_texture(norm, slot, baked_tex):
+    """Put a baked texture in front of `norm["textures"]` as the map of `slot`, in place.
+
+    The bake replaces only THAT slot: each source texture loses `slot` (from `slots` and
+    `directSlots`) and keeps its other uses; a source left with no slot is dropped. Dropping every
+    texture that touched `slot` removed images still needed elsewhere — a graffiti feeding Base
+    Color + Alpha directly and Roughness through a ColorRamp lost its albedo and mask when Roughness
+    was baked (white quads in game, No Tell Motel 2026-12-09)."""
+    kept = []
+    for t in norm.get("textures") or []:
+        if slot in (t.get("slots") or []):
+            t = dict(t, slots=[s for s in t["slots"] if s != slot])
+            if t.get("directSlots") is not None:
+                t["directSlots"] = [s for s in t["directSlots"] if s != slot]
+            if not t["slots"]:
+                continue
+        kept.append(t)
+    norm["textures"] = [baked_tex] + kept
+
+
 def _export_image(image_name, dest_dir, used, target_format, jpg_quality, max_res):
     """Re-export a bpy image into `dest_dir` as `target_format` ('JPEG'|'PNG'), downscaled to
     fit `max_res` (longest side) when set. Mutates only a throwaway copy, so the user's image
